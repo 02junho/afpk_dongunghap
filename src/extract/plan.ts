@@ -57,9 +57,69 @@ export interface PlanFind {
   /** 앱 규칙으로 바꾼 저장 값. 못 바꾸면 없음 → 설계사가 채운다 */
   value?: string
   problem?: string
+  /**
+   * found 가 quote 와 맞는가 — 글자 그대로, 또는 같은 숫자 · 단위 (valueMatchesQuote). 보기 칸은 해당 없음 → undefined. 12.07 실험에서 추가.
+   * quoteInDoc 은 "있는 문장을 가져왔나"만 본다. AI 가 근거 문장의 값을 더하거나 바꿔 적으면(40만 + 10만 → "월 50만 원")
+   * 근거는 원문에 있으니 통과해 버린다. 프롬프트 규칙 1(그대로 옮긴다)을 코드로 한 번 더 확인한다.
+   */
+  foundInQuote?: boolean
+  /** 값에 단위가 없어 표 머리의 '(단위: …)'를 붙여 읽었을 때 그 단위 (12.07). 설계사가 보도록 problem 에도 적는다 */
+  tableUnit?: string
 }
 
 const squash = (s: string) => s.replace(/\s+/g, '')
+
+/**
+ * 근거 문장 바로 위에 있는 표 단위 '(단위 : 월, 만 원)'를 찾는다 (12.07 실험: "연금저축 50"은 표 머리에만 단위가 있었다).
+ * 근거 문장이 들어 있는 줄에서 위로 MAX_UP 줄 안의 가장 가까운 '(단위 …)'. 문단 제목(■ · Ⅰ. · [n단계])을 넘어가면 멈춘다.
+ */
+const MAX_UP = 40
+export function tableUnitFor(docText: string, quote: string): string | null {
+  const lines = docText.split('\n')
+  const q = squash(quote)
+  if (!q) return null
+  // 표의 한 행이 여러 줄로 나뉘므로("남편 고객님" / "| 연금저축 50 유지") 문서 전체에서 찾고 시작 위치의 줄을 구한다
+  let pos = 0
+  const starts = lines.map(l => { const s = pos; pos += squash(l).length; return s })
+  const hit = lines.map(squash).join('').indexOf(q)
+  if (hit < 0) return null
+  let at = 0
+  while (at + 1 < starts.length && starts[at + 1] <= hit) at++
+  for (let i = at; i >= Math.max(0, at - MAX_UP); i--) {
+    const m = lines[i].match(/\(\s*단위\s*[:：]\s*([^)]+)\)/)
+    if (m) return m[1].trim()
+    if (i < at && /^(■|[ⅠⅡⅢⅣⅤⅥⅦⅧ]\.|\[\d단계)/.test(lines[i].trim())) return null
+  }
+  return null
+}
+
+/**
+ * 값이 근거 문장과 맞는가 (12.07). 글자 그대로 있거나, 값의 숫자가 모두 근거 문장의 숫자이고
+ * 값의 단위 글자(억 · 천만 · 만 · 원 · % 등)가 근거 문장이나 표 머리 단위에 있으면 맞다고 본다.
+ * "월 320만 원" ↔ "월 생활비 320만 원"(말 순서만 다름)은 통과, "월 50만 원" ↔ "월 40만 원을 납입"(더한 값)은 걸린다.
+ */
+const UNIT_WORDS = ['억', '천만', '백만', '만', '천', '원', '%', '세', '년', '개월', '명']
+export function valueMatchesQuote(found: string, quote: string, tableUnit?: string | null): boolean {
+  const f = squash(found), q = squash(quote)
+  if (q.includes(f)) return true
+  const nums = (s: string) => (s.match(/\d[\d,]*(\.\d+)?/g) ?? []).map(x => x.replace(/,/g, ''))
+  const fn = nums(f), qn = new Set(nums(q))
+  if (!fn.length || !fn.every(n => qn.has(n))) return false
+  const where = q + squash(tableUnit ?? '')
+  return UNIT_WORDS.filter(u => f.includes(u)).every(u => where.includes(u))
+}
+
+/** 단위 없는 숫자 하나("연금저축 50", "50 유지") + 표 단위 → 규칙이 읽을 글("50만원"). 금액 단위가 아니면 null */
+export function withTableUnit(found: string, unit: string): string | null {
+  const nums = found.match(/\d[\d,]*(\.\d+)?/g)
+  if (!nums || nums.length !== 1 || /[억만천원]/.test(found)) return null
+  const n = nums[0].replace(/,/g, '')
+  const per = /(^|[\s,])월([\s,]|$)/.test(unit) ? '월 ' : /(^|[\s,])(연|년)([\s,]|$)/.test(unit) ? '연 ' : ''
+  if (/만\s*원/.test(unit)) return `${per}${n}만원`
+  if (/천\s*원/.test(unit)) return `${per}${n}천원`
+  if (/^(월,\s*|연,\s*)?원$/.test(unit.replace(/\s/g, ''))) return `${per}${n}원`
+  return null
+}
 
 /** 부부 기본 정보 (_profile, 11.14). 요약이 재무설계 결과에 이미 있는 사실을 되묻지 않게. 설계사가 확인해 저장한다 */
 export function parseProfile(text: string, docText: string): { found: string; quote: string | null; quoteInDoc: boolean } | null {
@@ -90,9 +150,24 @@ export function parsePlanOutput(text: string, docText: string, slots: Slot[] = S
     const quoteInDoc = !!quote && doc.includes(squash(quote))
     const f: PlanFind = { key: s.key, found, quote, note: typeof o.note === 'string' ? o.note.slice(0, 200) : '', quoteInDoc }
     if (found) {
-      const v = planValue(s, found)
+      let v = planValue(s, found)
+      // 단위 없는 금액은 그대로 거부하되(표 단위가 만 원일 수 있어서), 근거 문장 위 표 머리에 단위가 있으면 그 단위로 읽는다 (12.07)
+      if (!v.ok && s.type === 'number' && (s.unit ?? 'krw') === 'krw' && quote) {
+        const unit = tableUnitFor(docText, quote)
+        const fixed = unit ? withTableUnit(found, unit) : null
+        if (unit && fixed) {
+          const v2 = planValue(s, fixed)
+          if (v2.ok) { v = v2; f.tableUnit = unit }
+        }
+      }
       if (v.ok) f.value = v.value
       else f.problem = v.error
+      if (f.tableUnit) f.problem = `표 머리 단위(${f.tableUnit})를 붙여 읽음`
+      // 보기 칸은 AI 가 보기 이름으로 바꿔 적으므로 글자 대조를 하지 않는다
+      if (s.type !== 'choice' && quote) {
+        f.foundInQuote = valueMatchesQuote(found, quote, tableUnitFor(docText, quote))
+        if (!f.foundInQuote) f.problem = f.problem ? `${f.problem} · 값이 근거 문장에 그대로 없음(계산했거나 바꾼 값일 수 있음)` : '값이 근거 문장에 그대로 없음(계산했거나 바꾼 값일 수 있음)'
+      }
       if (!quoteInDoc) f.problem = f.problem ? `${f.problem} · 원문에서 근거를 찾지 못함` : '원문에서 근거를 찾지 못함'
     }
     out.push(f)

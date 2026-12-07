@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { SLOTS, THEMES, PER_THEME, slotsOfWeek, slotByKey } from '../../data/template'
 import { planValue, parsePlanDate } from '../../lib/plan-values'
-import { buildPlanPrompt, parsePlanOutput } from '../plan'
+import { buildPlanPrompt, parsePlanOutput, valueMatchesQuote } from '../plan'
 import { documentXmlToText } from '../../lib/docx-text'
 import { namesFromFilename } from '../names'
 
@@ -56,6 +56,9 @@ describe('계획 값 규칙 — 숫자는 AI 가 아니라 규칙이 바꾼다',
     expect(planValue(pct, '20%')).toEqual({ ok: true, value: '20' })
     expect(planValue(pct, '120%')).toMatchObject({ ok: false })
     expect(planValue(months, '24개월')).toEqual({ ok: true, value: '24' })
+    // 한도 · 끝을 뜻하는 꼬리말 (12.07 실험: "20% 이하"를 못 읽었다)
+    expect(planValue(pct, '20% 이하')).toEqual({ ok: true, value: '20' })
+    expect(planValue(age, '60세까지')).toEqual({ ok: true, value: '60' })
   })
   it('보기는 정확히 같은 것만', () => {
     const c = slotByKey('t5_rate_type')!
@@ -74,9 +77,42 @@ describe('재무설계 결과에서 찾은 값 — 근거가 문서에 있어야
     ]), doc)
     expect(out).toHaveLength(30)
     expect(out.find(f => f.key === 't1_buy_year')).toMatchObject({ value: '2032', quoteInDoc: true })
-    expect(out.find(f => f.key === 't1_home_price')).toMatchObject({ value: '300000000', quoteInDoc: false, problem: '원문에서 근거를 찾지 못함' })
+    expect(out.find(f => f.key === 't1_home_price')).toMatchObject({ value: '300000000', quoteInDoc: false })
+    expect(out.find(f => f.key === 't1_home_price')!.problem).toContain('원문에서 근거를 찾지 못함')
     expect(out.find(f => f.key === 't2_child_when')).toMatchObject({ found: null, quoteInDoc: false })
     expect(out.find(f => f.key === 't2_child_count')).toMatchObject({ found: null })
+  })
+  it('값이 근거 문장 안에 그대로 있는지도 본다 — 근거는 맞는데 값을 더한 경우 (12.07 실험)', () => {
+    const d = '6단계\n연금저축을 월 15만 원 늘려 월 40만 원을 납입하는 방법을 선택하셨다.\n아내 | 노란우산 10'
+    const out = parsePlanOutput(JSON.stringify([
+      { key: 't3_wife_pension', found: '월 50만 원', quote: '연금저축을 월 15만 원 늘려 월 40만 원을 납입', note: '40 + 10' },
+      { key: 't3_husband_pension', found: '월 40만 원', quote: '월 40만 원을 납입하는 방법', note: '' },
+      { key: 't1_buy_way', found: '청약을 먼저 노린다', quote: '연금저축을 월 15만 원', note: '' },
+    ]), d)
+    const wife = out.find(f => f.key === 't3_wife_pension')!
+    expect(wife).toMatchObject({ value: '500000', quoteInDoc: true, foundInQuote: false })
+    expect(wife.problem).toContain('값이 근거 문장에 그대로 없음')
+    expect(out.find(f => f.key === 't3_husband_pension')).toMatchObject({ value: '400000', foundInQuote: true })
+    // 보기 칸은 보기 이름으로 바꿔 적으므로 글자 대조를 하지 않는다
+    expect(out.find(f => f.key === 't1_buy_way')!.foundInQuote).toBeUndefined()
+  })
+  it('말 순서만 다르거나 표 머리 단위를 붙인 값은 근거와 맞다고 본다', () => {
+    expect(valueMatchesQuote('월 320만 원', '은퇴 후 월 생활비 320만 원과')).toBe(true)
+    expect(valueMatchesQuote('50만 원', '남편 고객님 | 연금저축 50 유지', '월, 만 원')).toBe(true)
+    expect(valueMatchesQuote('50만 원', '남편 고객님 | 연금저축 50 유지')).toBe(false)   // 단위가 어디에도 없으면 걸린다
+    expect(valueMatchesQuote('4억 8천만 원', '입주 시점(2032년) 4억 8천만 원인 60㎡대')).toBe(true)
+    expect(valueMatchesQuote('월 50만 원', '월 15만 원 늘려 월 40만 원을 납입')).toBe(false)
+  })
+  it('단위 없는 금액은 근거 위 표 머리의 단위로 읽고, 표가 아니면 그대로 거부 (12.07 실험)', () => {
+    const d = '■ 3) 단계별 납입 계획\n(단위 : 월, 만 원)\n구분\n| 출산 전\n남편 고객님\n| 연금저축 50 유지\n■ 4) 다른 문단\n아내 | 연금저축 25'
+    const out = parsePlanOutput(JSON.stringify([
+      { key: 't3_husband_pension', found: '연금저축 50', quote: '남편 고객님 | 연금저축 50 유지', note: '' },
+      { key: 't3_wife_pension', found: '연금저축 25', quote: '아내 | 연금저축 25', note: '' },   // 문단 제목을 넘어가면 표 단위를 쓰지 않는다
+    ]), d)
+    expect(out.find(f => f.key === 't3_husband_pension')).toMatchObject({ value: '500000', tableUnit: '월, 만 원' })
+    const wife = out.find(f => f.key === 't3_wife_pension')!
+    expect(wife.value).toBeUndefined()
+    expect(wife.tableUnit).toBeUndefined()
   })
   it('틀에 없는 key 는 버린다', () => {
     const out = parsePlanOutput('[{"key":"x_made_up","found":"1억","quote":"1억","note":""}]', doc)
