@@ -1,68 +1,79 @@
 # 돈궁합
 
-부부 재무설계 합의 확인 PWA. 팀 부부(富富)의 세계 — AFPK 영 플래너 챌린지 2026.
+부부 재무설계 점검 PWA. 팀 부부(富富)의 세계 — AFPK 영 플래너 챌린지 2026 별도 제출물.
 
-> 재무설계사가 만든 설계안을, 부부 두 사람이 정말 같게 이해하고 있는지 주기적으로 확인한다.
-> 1~5단계는 사람이, 6단계(점검·수정)만 앱이. **앱은 듣고, 설계사가 말한다.**
+> 재무설계사가 세운 계획이 부부 두 사람의 지금 목표와 맞는지, 6주 동안 매주 한 주제씩 따로 묻고
+> 달라진 곳만 설계사에게 알려 준다. **앱은 듣고, 설계사가 말한다.**
 
-## 먼저 읽을 것
+- 배포: https://afpk-dongunghap.vercel.app (부부 `/c/join` · 설계사 `/p/couples`, 둘 다 입장 코드가 있어야 들어갈 수 있다)
+- 결과: 2026.11.16 제출, 수상하지 못함 (12.7 발표)
 
-| 문서 | 내용 |
-|---|---|
-| [docs/00_인수인계.md](docs/00_인수인계.md) | 현재 상태 · 10.14 팀 결정 · 다음 할 일 · 알려진 구멍 |
-| [docs/01_앱구성.md](docs/01_앱구성.md) | 역할·화면·3주 범위·디자인 방향·스택 |
-| [docs/02_AI활용범위.md](docs/02_AI활용범위.md) | AI가 하는 일 3개 / 안 하는 일 / **3자 비교** / 부록 3번이 쌓이는 구조 |
-| [docs/03_설계사_갱신흐름.md](docs/03_설계사_갱신흐름.md) | **md 교체가 아닌 이유** · 카드 버전 · 먼저 묻기(factcheck) 루프 |
-| [docs/04_설계검토_2026-10-11.md](docs/04_설계검토_2026-10-11.md) | 1주차 검토 결과 · 고친 것 · **남은 결정 3개** |
+## 어떻게 돌아가나
+
+1. 설계사가 재무설계 결과(Word·PDF)를 올리면 AI가 질문 30칸의 계획 값을 찾는다. 문서 표기 그대로 옮기고 근거 문장을 붙이며, 설계사가 원문과 대조해 확인한 칸만 저장된다.
+2. 정기 점검일 6주 전부터 매주 한 주제(주택·출산/육아·노후·보험·부채·투자)의 5문항이 부부 폰에 간다.
+   계획 값은 보여 주지 않는다. 숫자 칸이나 보기로 답하고, 모든 칸에 '아직 모름 · 해당 없음', 보기에 없으면 '말로 적기'.
+3. 답이 계획과 다르면 🔴, 같으면 🟢, 읽을 수 없으면 🟡. 고른 답과 숫자는 규칙으로, 말로 적은 답만 AI가 본다.
+4. 🔴 건은 AI가 두 줄로 요약한다 — 계획과 두 분 답이 어떻게 다른지, 그 목표가 바뀌면 함께 흔들리는 계획.
+5. 설계사는 처리 대기에서 확인하고, 상담에서 합의한 값을 새 계획 값으로 남긴다(덮어쓰지 않고 새 버전).
+
+부부 화면에는 판정도 상대 답도 보이지 않는다. 화면이 아니라 Supabase RLS 로 막는다.
+AI 는 계산·재무 조언·계획 자동 반영을 하지 않는다.
+
+## 숫자
+
+- 말로 적은 답 판별 (규칙을 고친 뒤 새로 쓴 10건, 답 20개): AI 70%, 단어 겹침 비교 25% — [docs/05](docs/05_평가기록.md)
+- 계획 값 찾기 (예시 재무설계 보고서 PDF, 3회): 문서에 없는 값을 지어낸 칸 0, 근거 문장은 모두 문서에 있음
+- 자동 테스트 101건 · 실제 DB 종단 시험 30단계 (`npm run e2e`)
 
 ## 구조
 
 ```
-src/engine/     제도 계산 엔진 (순수 TS, AI 없음)  ← 본문 숫자의 출처
-src/judge/      3자 비교 판별기. number/date/choice는 결정적, text만 LLM
-src/data/       seed-cards.json (카드 10장 v1, 카테고리 8개) · demo.ts (시연 데이터)
-src/pages/      couple(/c/*) 폰 · planner(/p/*) 데스크톱
-api/judge.ts    Vercel 함수. LLM 키는 여기만 (dev 는 vite.config.ts 미들웨어)
-supabase/       schema.sql → rls.sql → seed.sql 순서로 적용
-eval/           golden.jsonl + run.ts → 혼동행렬 2개·오판 목록 (부록 3번 원료)
-scripts/        extract-cards.ts (설계안 → 카드 초안) · make-icons.mjs (PWA 아이콘)
-shoot.mjs       화면 스크린샷 10장 (playwright)
+src/data/template.ts   질문 틀 6주제 × 5문항
+src/judge/             판별. 고른 답·숫자는 deterministic.ts, 말로 적기만 LLM
+src/lib/plan-values.ts AI가 찾은 계획 값을 원 단위·날짜로 바꾸는 규칙
+src/lib/pdf-text.ts    재무설계 결과 PDF → 글 (docx-text.ts 는 Word)
+src/engine/            제도 계산 (순수 TS, AI 없음)
+src/pages/             couple(/c/*) 폰 · planner(/p/*) 노트북
+api/judge.ts           LLM 을 부르는 유일한 서버 함수 (판별 · 요약 · 계획 값 찾기)
+api/planner.ts         설계사 API · api/_cycle.ts 6주 사이클 · api/cycle.ts 예약 실행 · api/push.ts 폰 알림
+supabase/              schema.sql → rls.sql → seed.sql, 이후 변경은 patch-*.sql
+eval/                  golden.jsonl + run.ts → 혼동행렬
+scripts/e2e-live.mts   실제 DB 종단 시험
 ```
 
 ## 실행
 
 ```bash
 npm i
-npm test                      # 엔진 19 + 판별기 36 + eval 12 + 카드 추가·표시·안내문·주기 18 + 판별 2 + 엑셀 추출 7 = 94건
+npm test                      # 101건
 npm run dev                   # http://localhost:5173 → /c/join (폰) · /p/couples (설계사)
-npm run ping                  # LLM 연결 확인 (키·모델·워크스페이스). eval 전에 먼저
+npm run ping                  # LLM 연결 확인. eval 전에 먼저
 npm run eval                  # LLM_API_KEY 없으면 mock
-npm run eval -- --repeat=3    # 자기일관성까지. 결과는 eval/out/
-npm run eval -- --mock        # 베이스라인 (키워드 겹침)
-npx tsc --noEmit              # 커밋 전
-node scripts/make-icons.mjs   # PWA 아이콘 재생성
-npm run shots                 # 스크린샷 (dev 를 5180 포트로 띄운 뒤)
+npm run e2e                   # 실제 DB 종단 시험 (.env 필요). 끝나면 테스트 부부를 지운다
+npx tsc --noEmit
 ```
 
-## 체크리스트
+Supabase env 를 비우고 `npm run dev` 하면 예시 데이터로 돈다.
 
-- [x] 제도 계산 엔진 + 테스트 (세 개의 벽, 월 상환액, 기한)
-- [x] 판별기: 결정적 비교 + 3자 비교 + LLM 어댑터 + 테스트
-- [x] golden set 20건 + 중간 라벨 + 라벨·실패분류 검증 테스트
-- [x] eval: 혼동행렬 2개(신호등·편차) + abAgree 정확도 + 자기일관성 + 베이스라인
-- [x] 부부 5화면 · 설계사 콘솔 4화면 (10.14 디자인) · PWA 아이콘
-- [x] 실제 LLM 측정 — v2 16/20 → v3 18/20 → **미학습 10건 8/10 (중간 라벨 14/20)**, 베이스라인 6/30. [docs/05](docs/05_평가기록.md)
-- [ ] v4 (abAgree 를 '입장의 양립'으로) → 새 미학습 g31~g40 으로 측정
-- [x] Supabase 적용 · 익명 로그인 · **서버 판정 · 폰 2대** (10.15) — `npm run ping:db`, `npm run sim`
-- [x] 배포 https://afpk-dongunghap.vercel.app (GitHub `02junho/afpk_dongunghap` push → 자동)
-- [x] 설계사 콘솔 실연결 (10.16) — 커플·코드 발급, 카드 저장 → **먼저 묻기 라운드 → 동의 시 활성화**, 이력
-- [ ] 설계사 이메일 로그인 (지금은 PLANNER_PASSCODE) · AI 요약(2번) 켜기 · [내 설계] 진척률
+## 문서
+
+| 문서 | 내용 |
+|---|---|
+| [docs/24_앱설계_최종.md](docs/24_앱설계_최종.md) | 최종 앱 설계 |
+| [docs/20_질문틀_6테마30문항.md](docs/20_질문틀_6테마30문항.md) | 질문 틀 30칸 |
+| [docs/21_새방향_6주사이클.md](docs/21_새방향_6주사이클.md) | 6주 사이클 |
+| [docs/23_목표질문_다시설계.md](docs/23_목표질문_다시설계.md) | 계획 값을 보여 주지 않는 목표 질문 |
+| [docs/02_AI활용범위.md](docs/02_AI활용범위.md) | AI 가 하는 일 · 안 하는 일 |
+| [docs/05_평가기록.md](docs/05_평가기록.md) | 프롬프트 버전별 실측 |
+
+00~19 번 문서는 대부분 첫 설계(엑셀 → 질문 카드, 3자 비교) 때 기록이다.
 
 ## 규칙
 
-- 제도 수치는 `src/engine/programs.ts`에만. 출처 URL과 확인일 필수. **블로그 금지.**
+- 제도 수치는 `src/engine/programs.ts`에만. 출처 URL과 확인일 필수.
 - 프롬프트를 고치면 `PROMPT_VERSIONS`의 해당 축을 올리고 CHANGELOG 한 줄.
-- 카드 값은 삭제·덮어쓰기 없음. 항상 새 버전 (DB 트리거가 막는다).
+- 계획 값은 덮어쓰지 않는다. 항상 새 버전 (DB 트리거가 막는다).
 - LLM 키는 `VITE_` 접두사 금지. 브라우저로 가면 안 된다.
-- 모호한 답변은 **추측하지 않는다**. `unparsed` → 🟡 + 설계사 확인.
-- 부부 화면에 판정·상대 답을 보여주지 않는다.
+- 모호한 답변은 추측하지 않는다. 🟡 + 설계사 확인.
+- 부부 화면에 판정·상대 답을 보여 주지 않는다.
