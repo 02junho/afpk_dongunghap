@@ -1,0 +1,786 @@
+{
+  "doc": "long",
+  "docChars": 26210,
+  "mode": "full",
+  "topK": null,
+  "chunks": null,
+  "model": "claude-sonnet-5-5",
+  "extractPrompt": "v6",
+  "at": "2026-12-07T06:11:37.718Z",
+  "runs": [
+    {
+      "run": 1,
+      "ms": 12495,
+      "calls": 1,
+      "inTok": 28337,
+      "outTok": 2160,
+      "정답": 22,
+      "명시_정답": 14,
+      "해석_정답": 6,
+      "틀림": 2,
+      "지어냄": 0,
+      "비움": 6,
+      "값낸칸": 22,
+      "근거일치": 22,
+      "가이드에서옴": 0,
+      "slots": [
+        {
+          "key": "t1_buy_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "청약을 먼저 노린다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_home_price",
+          "kind": "명시",
+          "v": "정답",
+          "value": "480000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_buy_year",
+          "kind": "명시",
+          "v": "정답",
+          "value": "2032",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_loan_max",
+          "kind": "명시",
+          "v": "정답",
+          "value": "330000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_save_monthly",
+          "kind": "명시",
+          "v": "정답",
+          "value": "1200000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_child_when",
+          "kind": "명시",
+          "v": "정답",
+          "value": "1~2년 안",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_child_count",
+          "kind": "없음",
+          "v": "비움(정답)",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_leave_months",
+          "kind": "명시",
+          "v": "정답",
+          "value": "6",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_work_after",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_baby_monthly",
+          "kind": "명시",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_husband_retire",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_wife_retire",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_life_monthly",
+          "kind": "명시",
+          "v": "정답",
+          "value": "3200000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_husband_pension",
+          "kind": "명시",
+          "v": "틀림",
+          "value": null,
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_wife_pension",
+          "kind": "계산",
+          "v": "틀림",
+          "value": "400000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_premium_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "늘려서라도 보장을 채운다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_cancer_cover",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_pregnancy_policy",
+          "kind": "해석",
+          "v": "정답",
+          "value": "임신 전에",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_top_risk",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_policy_plan",
+          "kind": "해석",
+          "v": "정답",
+          "value": "부족한 보장만 더한다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_debt_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "미리 한꺼번에 갚는다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_rate_type",
+          "kind": "명시",
+          "v": "정답",
+          "value": "고정금리",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_loan_years",
+          "kind": "명시",
+          "v": "정답",
+          "value": "30",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_repay_ratio",
+          "kind": "명시",
+          "v": "정답",
+          "value": "20",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_account_rule",
+          "kind": "없음",
+          "v": "비움(정답)",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_emergency_where",
+          "kind": "해석",
+          "v": "정답",
+          "value": "예 · 적금",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_house_fund_where",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_retire_fund_where",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_after_return",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_safe_shift",
+          "kind": "명시",
+          "v": "정답",
+          "value": "입주 2년 전",
+          "quoteInDoc": true,
+          "fromGuide": false
+        }
+      ]
+    },
+    {
+      "run": 2,
+      "ms": 12246,
+      "calls": 1,
+      "inTok": 28337,
+      "outTok": 2276,
+      "정답": 23,
+      "명시_정답": 14,
+      "해석_정답": 7,
+      "틀림": 2,
+      "지어냄": 0,
+      "비움": 5,
+      "값낸칸": 23,
+      "근거일치": 23,
+      "가이드에서옴": 0,
+      "slots": [
+        {
+          "key": "t1_buy_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "청약을 먼저 노린다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_home_price",
+          "kind": "명시",
+          "v": "정답",
+          "value": "480000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_buy_year",
+          "kind": "명시",
+          "v": "정답",
+          "value": "2032",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_loan_max",
+          "kind": "명시",
+          "v": "정답",
+          "value": "330000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_save_monthly",
+          "kind": "명시",
+          "v": "정답",
+          "value": "1200000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_child_when",
+          "kind": "명시",
+          "v": "정답",
+          "value": "1~2년 안",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_child_count",
+          "kind": "없음",
+          "v": "비움(정답)",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_leave_months",
+          "kind": "명시",
+          "v": "정답",
+          "value": "6",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_work_after",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_baby_monthly",
+          "kind": "명시",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_husband_retire",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_wife_retire",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_life_monthly",
+          "kind": "명시",
+          "v": "정답",
+          "value": "3200000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_husband_pension",
+          "kind": "명시",
+          "v": "틀림",
+          "value": null,
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_wife_pension",
+          "kind": "계산",
+          "v": "틀림",
+          "value": "400000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_premium_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "늘려서라도 보장을 채운다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_cancer_cover",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_pregnancy_policy",
+          "kind": "해석",
+          "v": "정답",
+          "value": "임신 전에",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_top_risk",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_policy_plan",
+          "kind": "해석",
+          "v": "정답",
+          "value": "부족한 보장만 더한다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_debt_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "미리 한꺼번에 갚는다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_rate_type",
+          "kind": "명시",
+          "v": "정답",
+          "value": "고정금리",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_loan_years",
+          "kind": "명시",
+          "v": "정답",
+          "value": "30",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_repay_ratio",
+          "kind": "명시",
+          "v": "정답",
+          "value": "20",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_account_rule",
+          "kind": "없음",
+          "v": "비움(정답)",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_emergency_where",
+          "kind": "해석",
+          "v": "정답",
+          "value": "예 · 적금",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_house_fund_where",
+          "kind": "해석",
+          "v": "정답",
+          "value": "절반씩",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_retire_fund_where",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_after_return",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_safe_shift",
+          "kind": "명시",
+          "v": "정답",
+          "value": "입주 2년 전",
+          "quoteInDoc": true,
+          "fromGuide": false
+        }
+      ]
+    },
+    {
+      "run": 3,
+      "ms": 11447,
+      "calls": 1,
+      "inTok": 28337,
+      "outTok": 2215,
+      "정답": 23,
+      "명시_정답": 14,
+      "해석_정답": 7,
+      "틀림": 2,
+      "지어냄": 0,
+      "비움": 5,
+      "값낸칸": 23,
+      "근거일치": 23,
+      "가이드에서옴": 0,
+      "slots": [
+        {
+          "key": "t1_buy_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "청약을 먼저 노린다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_home_price",
+          "kind": "명시",
+          "v": "정답",
+          "value": "480000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_buy_year",
+          "kind": "명시",
+          "v": "정답",
+          "value": "2032",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_loan_max",
+          "kind": "명시",
+          "v": "정답",
+          "value": "330000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t1_save_monthly",
+          "kind": "명시",
+          "v": "정답",
+          "value": "1200000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_child_when",
+          "kind": "명시",
+          "v": "정답",
+          "value": "1~2년 안",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_child_count",
+          "kind": "없음",
+          "v": "비움(정답)",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_leave_months",
+          "kind": "명시",
+          "v": "정답",
+          "value": "6",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_work_after",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t2_baby_monthly",
+          "kind": "명시",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_husband_retire",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_wife_retire",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_life_monthly",
+          "kind": "명시",
+          "v": "정답",
+          "value": "3200000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_husband_pension",
+          "kind": "명시",
+          "v": "틀림",
+          "value": null,
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t3_wife_pension",
+          "kind": "계산",
+          "v": "틀림",
+          "value": "400000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_premium_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "늘려서라도 보장을 채운다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_cancer_cover",
+          "kind": "명시",
+          "v": "정답",
+          "value": "60000000",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_pregnancy_policy",
+          "kind": "해석",
+          "v": "정답",
+          "value": "임신 전에",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_top_risk",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t4_policy_plan",
+          "kind": "해석",
+          "v": "정답",
+          "value": "부족한 보장만 더한다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_debt_way",
+          "kind": "해석",
+          "v": "정답",
+          "value": "미리 한꺼번에 갚는다",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_rate_type",
+          "kind": "명시",
+          "v": "정답",
+          "value": "고정금리",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_loan_years",
+          "kind": "명시",
+          "v": "정답",
+          "value": "30",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_repay_ratio",
+          "kind": "명시",
+          "v": "정답",
+          "value": "20",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t5_account_rule",
+          "kind": "없음",
+          "v": "비움(정답)",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_emergency_where",
+          "kind": "해석",
+          "v": "정답",
+          "value": "예 · 적금",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_house_fund_where",
+          "kind": "해석",
+          "v": "정답",
+          "value": "절반씩",
+          "quoteInDoc": true,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_retire_fund_where",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_after_return",
+          "kind": "해석",
+          "v": "비움",
+          "value": null,
+          "quoteInDoc": false,
+          "fromGuide": false
+        },
+        {
+          "key": "t6_safe_shift",
+          "kind": "명시",
+          "v": "정답",
+          "value": "입주 2년 전",
+          "quoteInDoc": true,
+          "fromGuide": false
+        }
+      ]
+    }
+  ]
+}
