@@ -1,0 +1,65 @@
+{
+  "doc": "bonmun.txt",
+  "docChars": 12599,
+  "chunks": 33,
+  "slotsWithEvidence": 28,
+  "methods": {
+    "keyword": {
+      "hit1": 13,
+      "hit4": 19,
+      "hit8": 22,
+      "of": 28,
+      "ms": 47,
+      "miss4": [
+        "t1_save_monthly(명시)",
+        "t2_work_after(해석)",
+        "t3_life_monthly(명시)",
+        "t3_husband_pension(명시)",
+        "t3_wife_pension(계산)",
+        "t4_policy_plan(해석)",
+        "t5_debt_way(해석)",
+        "t6_retire_fund_where(해석)",
+        "t6_after_return(해석)"
+      ]
+    },
+    "e5-small": {
+      "hit1": 13,
+      "hit4": 18,
+      "hit8": 24,
+      "of": 28,
+      "ms": 9692,
+      "miss4": [
+        "t1_save_monthly(명시)",
+        "t2_work_after(해석)",
+        "t3_life_monthly(명시)",
+        "t3_husband_pension(명시)",
+        "t4_top_risk(해석)",
+        "t4_policy_plan(해석)",
+        "t6_emergency_where(해석)",
+        "t6_house_fund_where(해석)",
+        "t6_retire_fund_where(해석)",
+        "t6_after_return(해석)"
+      ]
+    },
+    "bge-m3": {
+      "hit1": 9,
+      "hit4": 17,
+      "hit8": 23,
+      "of": 28,
+      "ms": 31562,
+      "miss4": [
+        "t1_buy_year(명시)",
+        "t2_work_after(해석)",
+        "t3_life_monthly(명시)",
+        "t3_husband_pension(명시)",
+        "t4_premium_way(해석)",
+        "t4_top_risk(해석)",
+        "t4_policy_plan(해석)",
+        "t6_house_fund_where(해석)",
+        "t6_retire_fund_where(해석)",
+        "t6_after_return(해석)",
+        "t6_safe_shift(명시)"
+      ]
+    }
+  }
+}
